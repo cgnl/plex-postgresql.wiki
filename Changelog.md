@@ -2,6 +2,14 @@
 
 For the full detailed changelog, see [CHANGELOG.md](https://github.com/cgnl/plex-postgresql/blob/main/CHANGELOG.md).
 
+## v0.9.14 (2026-02-08)
+
+- **Fix:** Linux `Received unexpected async signal 17` crash loops under `LD_PRELOAD`
+- **Fix:** Added Linux passthrough mode for non-server/scanner child processes
+- **Fix:** Docker init now syncs SQLite shadow `schema_migrations` from PostgreSQL (prevents migration reruns)
+- **Changed:** `docker-compose.standalone.yml` default log level to `ERROR`
+- **Validation:** Linux scanner path tested (`Plex Media Scanner` starts with shim)
+
 ## v0.9.13 (2026-02-07)
 
 - **Fix:** `make install` on Linux no longer tries to build macOS-only `fishhook.c`
