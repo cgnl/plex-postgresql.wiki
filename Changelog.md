@@ -2,6 +2,33 @@
 
 For the full detailed changelog, see [CHANGELOG.md](https://github.com/cgnl/plex-postgresql/blob/main/CHANGELOG.md).
 
+## v0.9.20 (2026-02-09)
+
+- **Added:** GitHub Actions unit test pipeline — 657 tests run on every push and PR
+- **Added:** ~160 new unit tests for SQL translator and upsert (540 -> 698 total)
+- **Added:** `ci-test` Makefile target for CI-safe test subset
+- **Fixed:** 3 SQL translator bugs found by new tests (upsert schema prefix, case booleans fast-path, datetime type fast-path)
+- **Fixed:** Linux/GCC test portability (stack tests, `ptrdiff_t`, `__cxa_demangle` skip)
+
+## v0.9.19 (2026-02-09)
+
+- **Fixed:** Block junk metadata inserts with both `library_section_id` and `metadata_type` NULL
+- **Fixed:** `schema_migrations` `ON CONFLICT DO NOTHING` to prevent UNIQUE violation crash
+- **Fixed:** Placeholder translator only tracks single-quote strings, not double-quote identifiers
+- **Fixed:** Duplicate assignment dedup handles backtick-quoted columns
+- **Added:** NULLS FIRST ordering for GROUP BY queries (SOCI compatibility)
+
+## v0.9.18 (2026-02-09)
+
+- **Fixed:** Auto-reconnect PostgreSQL after connection loss or restart
+- Retry once after 500ms if pool returns NULL, fallback to fresh `PQconnectdb` if `PQreset` fails
+
+## v0.9.17 (2026-02-09)
+
+- **Changed:** macOS shim dylib installed into Plex.app bundle
+- Scanner uses `@loader_path` for portable `LC_LOAD_DYLIB`
+- Server wrapper simplified, no more placeholder sed or auto-build
+
 ## v0.9.14 (2026-02-08)
 
 - **Fix:** Linux `Received unexpected async signal 17` crash loops under `LD_PRELOAD`
