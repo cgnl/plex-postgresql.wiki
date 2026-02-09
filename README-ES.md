@@ -6,7 +6,7 @@ Para la documentación completa en español, consulta [README.es.md](https://git
 
 ## Última versión: v0.9.20
 
-- 698 tests unitarios con CI en GitHub Actions en cada push
+- 764 tests unitarios con CI en GitHub Actions en cada push
 - 160 nuevos tests para traductor SQL, upsert, GROUP BY
 - 3 bugs corregidos en traductor SQL encontrados por los nuevos tests
 - Reconexión automática tras reinicio de PostgreSQL (v0.9.18)

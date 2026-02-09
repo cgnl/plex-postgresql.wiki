@@ -4,7 +4,7 @@ Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications
 
 ## Latest release: v0.9.20
 
-- 698 unit tests with GitHub Actions CI on every push
+- 764 unit tests with GitHub Actions CI on every push
 - 160 new tests for SQL translator, upsert, GROUP BY rewriter
 - 3 SQL translator bugs found and fixed by new test coverage
 - Auto-reconnect after PostgreSQL restart (v0.9.18)

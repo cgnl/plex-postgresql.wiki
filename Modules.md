@@ -71,7 +71,7 @@ plex-postgresql/
 │   ├── sqlite_schema.sql         Reference SQLite schema
 │   └── sqlite_column_types.sql   Column type mapping reference
 ├── .github/workflows/
-│   ├── ci.yml                    Unit test CI (656 tests, Linux)
+│   ├── ci.yml                    Unit test CI (722 tests, Linux)
 │   ├── docker-publish.yml        Docker image publishing
 │   ├── release-linux-artifacts.yml  Linux release build (aarch64 + x86_64)
 │   └── release-macos-artifacts.yml  macOS release build (universal binary)
@@ -344,7 +344,7 @@ PostgreSQL SQL
 
 ### Test Suites
 
-698 tests across 22 suites. CI runs 656 tests (18 suites); 3 suites (test-api, test-expanded, test-params) require the shim loaded via LD_PRELOAD and 1 suite (test-stack-macos) is macOS-only.
+764 tests across 23 suites. CI runs 722 tests (19 suites); 3 suites (test-api, test-expanded, test-params) require the shim loaded via LD_PRELOAD and 1 suite (test-stack-macos) is macOS-only.
 
 | Makefile Target | Test File | Tests | Description |
 |-----------------|-----------|-------|-------------|
@@ -367,6 +367,7 @@ PostgreSQL SQL
 | `test-fork` | `test_fork_safety.c` | 9 | pthread_atfork handlers |
 | `test-logging` | `test_logging_deadlock.c` | 9 | Logging deadlock prevention |
 | `test-tls` | `test_tls_cache.c` | 7 | Thread-local storage cache |
+| `test-parity` | `test_platform_parity.c` | 66 | Shared symbol loading, unified backtrace |
 | `test-api` | `test_sqlite_api.c` | -- | SQLite API (requires shim) |
 | `test-expanded` | `test_expanded_sql.c` | -- | expanded_sql + booleans (requires shim) |
 | `test-params` | `test_bind_parameter_index.c` | -- | Named params (requires shim) |
@@ -374,8 +375,8 @@ PostgreSQL SQL
 ### Running Tests
 
 ```bash
-make unit-test    # All 698 tests (22 suites, requires shim + PostgreSQL)
-make ci-test      # CI-safe 656 tests (18 suites, no shim needed)
+make unit-test    # All 764 tests (23 suites, requires shim + PostgreSQL)
+make ci-test      # CI-safe 722 tests (19 suites, no shim needed)
 make test-sql     # Just SQL translator (198 tests)
 make test-upsert  # Just UPSERT (59 tests)
 ```
