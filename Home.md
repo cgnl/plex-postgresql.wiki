@@ -2,7 +2,7 @@
 
 Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications required.
 
-## Latest release: v0.9.14
+## Latest release: v0.9.20
 
 - Linux stability release focused on Docker/runtime parity
 - Fixes `Received unexpected async signal 17` crash loops on Linux
