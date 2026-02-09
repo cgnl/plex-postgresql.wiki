@@ -2,6 +2,19 @@
 
 For the full detailed changelog, see [CHANGELOG.md](https://github.com/cgnl/plex-postgresql/blob/main/CHANGELOG.md).
 
+## v0.9.22 (2026-02-09)
+
+- **Refactored:** Extracted `db_interpose_value.c` — all 7 `sqlite3_value_*` functions in separate module (column.c: 2065 → 1769 lines)
+
+## v0.9.21 (2026-02-09)
+
+- **Fixed:** macOS `sqlite3_column_decltype` not intercepted (missing from fishhook rebindings)
+- **Fixed:** Linux decltype wrapper bypassed SOCI type mapping
+- **Fixed:** macOS fallback only loaded ~11 of ~60 symbols
+- **Added:** `common_load_sqlite_symbols()` — shared dlsym loading for both platforms
+- **Added:** `platform_backtrace.c` — unified backtrace module (~300 lines dedup removed)
+- **Added:** 66 new platform parity tests (764 total, 23 suites)
+
 ## v0.9.20 (2026-02-09)
 
 - **Added:** GitHub Actions unit test pipeline — 657 tests run on every push and PR

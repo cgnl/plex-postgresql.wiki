@@ -14,6 +14,7 @@ plex-postgresql/
 │   ├── db_interpose_bind.c       sqlite3_bind_* interception
 │   ├── db_interpose_step.c       sqlite3_step interception
 │   ├── db_interpose_column.c     sqlite3_column_* interception
+│   ├── db_interpose_value.c      sqlite3_value_* interception
 │   ├── db_interpose_metadata.c   sqlite3_column_name/count/decltype
 │   ├── db_interpose_exec.c       sqlite3_exec interception
 │   ├── db_interpose.h            Interpose declarations and macros
@@ -102,7 +103,8 @@ Unified backtrace module for both platforms. Uses `#ifdef __APPLE__` for platfor
 | `db_interpose_prepare.c` | `sqlite3_prepare_v2`, `sqlite3_prepare16_v2`, `sqlite3_finalize` |
 | `db_interpose_bind.c` | `sqlite3_bind_*` (int, int64, double, text, blob, null), `sqlite3_clear_bindings`, `sqlite3_bind_parameter_index` |
 | `db_interpose_step.c` | `sqlite3_step`, `sqlite3_reset` |
-| `db_interpose_column.c` | `sqlite3_column_*` (int, int64, double, text, blob, bytes, type), `sqlite3_column_value` |
+| `db_interpose_column.c` | `sqlite3_column_*` (int, int64, double, text, blob, bytes, type), `sqlite3_column_value`, `sqlite3_data_count` |
+| `db_interpose_value.c` | `sqlite3_value_*` (type, text, int, int64, double, bytes, blob) |
 | `db_interpose_metadata.c` | `sqlite3_column_name`, `sqlite3_column_count`, `sqlite3_column_decltype`, `sqlite3_changes`, `sqlite3_last_insert_rowid` |
 | `db_interpose_exec.c` | `sqlite3_exec` |
 
