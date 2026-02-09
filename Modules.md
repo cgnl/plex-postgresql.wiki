@@ -7,7 +7,8 @@ plex-postgresql/
 ├── src/
 │   ├── db_interpose_core.c       macOS: DYLD_INTERPOSE + fishhook initialization
 │   ├── db_interpose_core_linux.c Linux: LD_PRELOAD + dlsym(RTLD_NEXT)
-│   ├── db_interpose_common.c/h   Shared: exception tracking, fork handlers, signal handling
+│   ├── db_interpose_common.c/h   Shared: exception tracking, fork handlers, symbol loading
+│   ├── platform_backtrace.c      Unified backtrace (#ifdef for macOS/Linux frame collection)
 │   ├── db_interpose_open.c       sqlite3_open/close interception
 │   ├── db_interpose_prepare.c    sqlite3_prepare_v2 interception
 │   ├── db_interpose_bind.c       sqlite3_bind_* interception
@@ -74,8 +75,7 @@ plex-postgresql/
 │   ├── docker-publish.yml        Docker image publishing
 │   ├── release-linux-artifacts.yml  Linux release build (aarch64 + x86_64)
 │   └── release-macos-artifacts.yml  macOS release build (universal binary)
-└── docs/
-    └── MODULES.md                This file (also in docs/)
+└── docs/                         (documentation in wiki only)
 ```
 
 ## Module Overview
@@ -89,7 +89,10 @@ Entry point for macOS. Uses `DYLD_INTERPOSE` for static interposition and `fishh
 Entry point for Linux. Uses `LD_PRELOAD` with `dlsym(RTLD_NEXT)` to intercept SQLite calls.
 
 #### db_interpose_common.c
-Platform-independent shared code: exception type tracking (`__cxa_throw` interception), fork safety handlers (`pthread_atfork`), signal handlers for crash diagnostics, symbol verification, and common initialization/cleanup.
+Platform-independent shared code: exception type tracking (`__cxa_throw` interception), fork safety handlers (`pthread_atfork`), signal handlers for crash diagnostics, `common_load_sqlite_symbols()` shared dlsym loading for both platforms (~60 functions), symbol verification, and common initialization/cleanup.
+
+#### platform_backtrace.c
+Unified backtrace module for both platforms. Uses `#ifdef __APPLE__` for platform-specific frame collection (`backtrace()` on macOS, manual frame walking on Linux) and symbol resolution (`backtrace_symbols()` on macOS, `dladdr()` + `/proc/self/maps` on Linux). Shared rendering with box-drawing characters and LOG_ERROR output.
 
 ### Interception Modules
 
