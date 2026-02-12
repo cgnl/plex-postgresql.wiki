@@ -2,11 +2,11 @@
 
 Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications required.
 
-## Latest release: v0.9.24
+## Latest release: v0.9.25
 
-- 779 unit tests with GitHub Actions CI on every push
-- Memory stability fix: statement teardown now frees captured bind values across all parameter slots
-- New regressions: `test_stmt_free_param_sweep` and `test_bind_index_mismatch_cleanup`
+- 781 unit tests with GitHub Actions CI on every push
+- Optional memory telemetry (`PLEX_PG_MEM_TELEMETRY=1`) for per-subsystem allocation tracking
+- Statement cleanup hardened: full `MAX_PARAMS` sweep + leak regression tests
 - Auto-reconnect after PostgreSQL restart (v0.9.18)
 - Block orphan metadata inserts, schema_migrations conflict handling (v0.9.19)
 
