@@ -2,13 +2,14 @@
 
 Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications required.
 
-## Latest release: v0.9.25
+## Latest release: v0.9.26
 
-- 781 unit tests with GitHub Actions CI on every push
-- Optional memory telemetry (`PLEX_PG_MEM_TELEMETRY=1`) for per-subsystem allocation tracking
-- Statement cleanup hardened: full `MAX_PARAMS` sweep + leak regression tests
+- 738 unit tests with GitHub Actions CI on every push
+- JSON `->>` operator rewritten to native `col::json->>'key'` — Plex v1.43 compatible
+- `instr()` translated to PostgreSQL `STRPOS()`
+- Migration CSV truncation fixed — lossless Python bridge (`migrate_table.py`)
+- Truncated JSON auto-repair in `doctor.sh`
 - Auto-reconnect after PostgreSQL restart (v0.9.18)
-- Block orphan metadata inserts, schema_migrations conflict handling (v0.9.19)
 
 ## Pages
 
