@@ -2,7 +2,7 @@
 
 Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications required.
 
-## Latest release: v0.9.26
+## Latest release: v0.9.27
 
 - 738 unit tests with GitHub Actions CI on every push
 - JSON `->>` operator rewritten to native `col::json->>'key'` — Plex v1.43 compatible
