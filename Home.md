@@ -2,7 +2,7 @@
 
 Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications required.
 
-## Latest release: v0.9.30
+## Latest release: v0.9.31
 
 - 798 unit tests across 24 suites with GitHub Actions CI on every push
 - Single-row streaming mode for all READ queries (`PQsetSingleRowMode`) (v0.9.28)
