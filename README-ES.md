@@ -4,7 +4,7 @@ Ejecuta Plex Media Server con PostgreSQL en lugar de SQLite. No necesitas modifi
 
 Para la documentación completa en español, consulta [README.es.md](https://github.com/cgnl/plex-postgresql/blob/main/README.es.md) en el repositorio principal.
 
-## Última versión: v0.9.29
+## Última versión: v0.9.30
 
 - 738 tests unitarios con CI en GitHub Actions en cada push
 - Eliminados skips COMPAT de SyncCollections — corrige 223 errores LPE por inicio
@@ -42,7 +42,7 @@ brew services start postgresql@15
 createuser plex && createdb -O plex plex
 
 # 2. Instalar shim
-curl -L https://github.com/cgnl/plex-postgresql/releases/download/v0.9.29/plex-postgresql-v0.9.29-macos.zip -o /tmp/plex-pg.zip
+curl -L https://github.com/cgnl/plex-postgresql/releases/download/v0.9.30/plex-postgresql-v0.9.30-macos.zip -o /tmp/plex-pg.zip
 mkdir -p /tmp/plex-pg && cd /tmp/plex-pg && unzip /tmp/plex-pg.zip
 pkill -f "Plex Media Server" 2>/dev/null || true
 ./scripts/install_wrappers.sh
@@ -60,7 +60,7 @@ sudo -u postgres createuser plex
 sudo -u postgres createdb -O plex plex
 
 # 2. Instalar shim
-curl -L https://github.com/cgnl/plex-postgresql/releases/download/v0.9.29/plex-postgresql-v0.9.29-linux.zip -o /tmp/plex-pg.zip
+curl -L https://github.com/cgnl/plex-postgresql/releases/download/v0.9.30/plex-postgresql-v0.9.30-linux.zip -o /tmp/plex-pg.zip
 mkdir -p /tmp/plex-pg && cd /tmp/plex-pg && unzip /tmp/plex-pg.zip
 sudo mkdir -p /usr/local/lib/plex-postgresql
 sudo install -m 755 db_interpose_pg-linux-$(uname -m).so /usr/local/lib/plex-postgresql/db_interpose_pg.so
