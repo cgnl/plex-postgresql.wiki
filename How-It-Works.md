@@ -45,13 +45,29 @@ The translator handles SQLite-specific syntax automatically:
 
 ## Features
 
-- **Connection pooling** — efficient reuse of PostgreSQL connections
+- **Connection pooling** — efficient reuse of PostgreSQL connections (150 slots, atomic CAS state machine, idle reaper)
+- **Single-row streaming** — READ queries stream results row by row via `PQsetSingleRowMode` (see below)
+- **Connection isolation** — streaming connections are protected from concurrent use; pool and helper functions automatically use alternate connections
 - **SQL translation** — automatic SQLite -> PostgreSQL syntax conversion
 - **Prepared statements** — query caching for performance
 - **Schema initialization** — auto-creates PostgreSQL schema on first run
 - **Circular reference protection** — triggers prevent self-referential parent_id crashes
 - **Stack overflow protection** — multi-layer defense against crashes (see below)
 - **Auto-build** — wrapper automatically rebuilds shim if dylib is missing
+
+## Single-Row Streaming
+
+Since v0.9.28, all READ queries use PostgreSQL's `PQsetSingleRowMode` to stream results one row at a time instead of loading entire result sets into memory.
+
+**How it works:**
+1. The shim sends the query with `PQsendQueryParams` (async)
+2. Activates `PQsetSingleRowMode` — PostgreSQL sends rows one at a time (`PGRES_SINGLE_TUPLE`)
+3. Each `sqlite3_step()` call fetches the next row
+4. The final `PGRES_TUPLES_OK` sentinel signals end of results
+
+**Connection isolation** (v0.9.29): While a connection is streaming, a `streaming_active` flag prevents other operations from using it. Internal functions like `resolve_column_tables()` and `preload_decltype_cache()` automatically borrow a separate pool connection. The pool's fast path and slow path both skip streaming connections when looking for an available slot.
+
+**Fallback:** If `PQsetSingleRowMode` fails (e.g., older PostgreSQL), the shim falls back to eager fetch (loading all rows at once) automatically. No configuration needed.
 
 ## Stack Protection
 
