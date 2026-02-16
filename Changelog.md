@@ -2,6 +2,49 @@
 
 For the full detailed changelog, see [CHANGELOG.md](https://github.com/cgnl/plex-postgresql/blob/main/CHANGELOG.md).
 
+## v0.9.29 (2026-02-16)
+
+- **Fixed:** Connection isolation during streaming — `resolve_column_tables()` and `preload_decltype_cache()` no longer corrupt streaming connections; use alternate pool connections instead
+- **Fixed:** Pool acquisition skips `streaming_active` connections (fast path + PHASE 1)
+- **Fixed:** `PQcancel` before all 6 drain loops to prevent hangs
+- **Added:** `streaming_active` flag on `pg_connection_t` with full lifecycle management
+- **Added:** Dummy shadow statement fallback for failed READ prepares (no shadow SQLite dependency)
+- **Added:** DDL `IF NOT EXISTS` injection for shadow SQLite schema operations
+- **Added:** 37 new tests (connection isolation + shadow fallback). Total: 798 tests, 24 suites
+
+## v0.9.28 (2026-02-15)
+
+- **Added:** Single-row streaming mode (`PQsetSingleRowMode`) for READ queries — row-by-row instead of full result fetch
+- **Fixed:** SQL translation bugs (placeholder counting, string quoting, upsert without column list)
+
+## v0.9.27 (2026-02-14)
+
+- **Fixed:** Removed SyncCollections COMPAT skips — eliminates 223 LPE errors at startup
+- Root causes already resolved in v0.9.23, making the skips unnecessary
+
+## v0.9.26 (2026-02-13)
+
+- **Fixed:** JSON `->>` operator rewritten correctly for Plex v1.43
+- **Fixed:** `instr()` → `STRPOS()` translation
+- **Fixed:** Migration CSV truncation for large TEXT fields (Python bridge)
+- **Added:** `migrate_table.py`, truncated JSON detection in `doctor.sh`
+
+## v0.9.25 (2026-02-12)
+
+- **Added:** Optional memory telemetry (`PLEX_PG_MEM_TELEMETRY=1`)
+- **Confirmed:** Shim allocates only 14KB total under normal load
+
+## v0.9.24 (2026-02-12)
+
+- **Fixed:** Statement cleanup leak — bind values freed across all `MAX_PARAMS` slots
+- **Added:** 2 regression tests for parameter slot cleanup
+
+## v0.9.23 (2026-02-10)
+
+- **Fixed:** 142-221 `LPE: only library URIs are allowed` errors per startup (server:// → library:// rewrite)
+- **Fixed:** `std::bad_cast` on `/library/metadata/<id>` and `/related` endpoints
+- **Added:** 13 URI rewrite tests
+
 ## v0.9.22 (2026-02-09)
 
 - **Refactored:** Extracted `db_interpose_value.c` — all 7 `sqlite3_value_*` functions in separate module (column.c: 2065 → 1769 lines)
