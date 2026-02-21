@@ -2,7 +2,7 @@
 
 Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications required.
 
-## Latest release: v0.9.34
+## Latest release: v0.9.35
 
 - 278 unit tests (220 SQL + 41 shadow elimination + 17 connection isolation) with GitHub Actions CI
 - Docker reliability: fresh-install crash fix, claim flow fix, migration fixes (v0.9.33)
