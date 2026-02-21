@@ -4,10 +4,10 @@ Ejecuta Plex Media Server con PostgreSQL en lugar de SQLite. No necesitas modifi
 
 Para la documentación completa en español, consulta [README.es.md](https://github.com/cgnl/plex-postgresql/blob/main/README.es.md) en el repositorio principal.
 
-## Última versión: v0.9.36
+## Última versión: v0.9.37
 
 - 278 tests unitarios (220 SQL + 41 shadow elimination + 17 connection isolation) con CI en GitHub Actions
-- **Pool auto-grow:** el pool crece automáticamente cuando hay más hilos que slots configurados (Issue #9, v0.9.36)
+- **Pool auto-grow:** el pool crece automáticamente cuando hay más hilos que slots configurados (Issue #9, v0.9.37)
 - **Recuperación reinicio PostgreSQL:** Plex se recupera tras reinicio de PG sin reiniciar Plex (v0.9.34)
 - Índice UNIQUE en blobs, corrige errores de upsert ON CONFLICT (v0.9.34)
 - Docker fiabilidad: corregido crash en instalación limpia, flujo de claim, migración (v0.9.33)
@@ -44,7 +44,7 @@ brew services start postgresql@15
 createuser plex && createdb -O plex plex
 
 # 2. Instalar shim
-curl -L https://github.com/cgnl/plex-postgresql/releases/download/v0.9.36/plex-postgresql-v0.9.36-macos.zip -o /tmp/plex-pg.zip
+curl -L https://github.com/cgnl/plex-postgresql/releases/download/v0.9.37/plex-postgresql-v0.9.37-macos.zip -o /tmp/plex-pg.zip
 mkdir -p /tmp/plex-pg && cd /tmp/plex-pg && unzip /tmp/plex-pg.zip
 pkill -f "Plex Media Server" 2>/dev/null || true
 ./scripts/install_wrappers.sh
@@ -62,7 +62,7 @@ sudo -u postgres createuser plex
 sudo -u postgres createdb -O plex plex
 
 # 2. Instalar shim
-curl -L https://github.com/cgnl/plex-postgresql/releases/download/v0.9.36/plex-postgresql-v0.9.36-linux.zip -o /tmp/plex-pg.zip
+curl -L https://github.com/cgnl/plex-postgresql/releases/download/v0.9.37/plex-postgresql-v0.9.37-linux.zip -o /tmp/plex-pg.zip
 mkdir -p /tmp/plex-pg && cd /tmp/plex-pg && unzip /tmp/plex-pg.zip
 sudo mkdir -p /usr/local/lib/plex-postgresql
 sudo install -m 755 db_interpose_pg-linux-$(uname -m).so /usr/local/lib/plex-postgresql/db_interpose_pg.so
@@ -95,7 +95,8 @@ sudo systemctl restart plexmediaserver
 | `PLEX_PG_USER` | plex | Usuario de la base de datos |
 | `PLEX_PG_PASSWORD` | (vacío) | Contraseña de la base de datos |
 | `PLEX_PG_SCHEMA` | plex | Nombre del esquema |
-| `PLEX_PG_POOL_SIZE` | 50 | Tamaño del pool de conexiones (máx 100) |
+| `PLEX_PG_POOL_SIZE` | 50 | Tamaño inicial del pool (crece automáticamente hasta 200) |
+| `PLEX_PG_IDLE_TIMEOUT` | 300 | Segundos antes de cerrar conexiones inactivas |
 | `PLEX_PG_LOG_LEVEL` | 1 | 0=ERROR, 1=INFO, 2=DEBUG |
 
 ## Páginas del Wiki
