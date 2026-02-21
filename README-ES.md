@@ -4,11 +4,12 @@ Ejecuta Plex Media Server con PostgreSQL en lugar de SQLite. No necesitas modifi
 
 Para la documentación completa en español, consulta [README.es.md](https://github.com/cgnl/plex-postgresql/blob/main/README.es.md) en el repositorio principal.
 
-## Última versión: v0.9.33
+## Última versión: v0.9.35
 
 - 278 tests unitarios (220 SQL + 41 shadow elimination + 17 connection isolation) con CI en GitHub Actions
+- **Recuperación reinicio PostgreSQL:** Plex se recupera tras reinicio de PG sin reiniciar Plex (v0.9.35)
+- Índice UNIQUE en blobs, corrige errores de upsert ON CONFLICT (v0.9.35)
 - Docker fiabilidad: corregido crash en instalación limpia, flujo de claim, migración (v0.9.33)
-- SQL: GROUP BY / NULLS FIRST ya no corrompen sentencias DELETE/UPDATE (v0.9.33)
 - Eliminación de shadow SQLite: decltype y metadatos de columnas desde PostgreSQL (v0.9.32)
 - Reconexión automática tras reinicio de PostgreSQL (v0.9.18)
 
@@ -42,7 +43,7 @@ brew services start postgresql@15
 createuser plex && createdb -O plex plex
 
 # 2. Instalar shim
-curl -L https://github.com/cgnl/plex-postgresql/releases/download/v0.9.33/plex-postgresql-v0.9.33-macos.zip -o /tmp/plex-pg.zip
+curl -L https://github.com/cgnl/plex-postgresql/releases/download/v0.9.35/plex-postgresql-v0.9.35-macos.zip -o /tmp/plex-pg.zip
 mkdir -p /tmp/plex-pg && cd /tmp/plex-pg && unzip /tmp/plex-pg.zip
 pkill -f "Plex Media Server" 2>/dev/null || true
 ./scripts/install_wrappers.sh
@@ -60,7 +61,7 @@ sudo -u postgres createuser plex
 sudo -u postgres createdb -O plex plex
 
 # 2. Instalar shim
-curl -L https://github.com/cgnl/plex-postgresql/releases/download/v0.9.33/plex-postgresql-v0.9.33-linux.zip -o /tmp/plex-pg.zip
+curl -L https://github.com/cgnl/plex-postgresql/releases/download/v0.9.35/plex-postgresql-v0.9.35-linux.zip -o /tmp/plex-pg.zip
 mkdir -p /tmp/plex-pg && cd /tmp/plex-pg && unzip /tmp/plex-pg.zip
 sudo mkdir -p /usr/local/lib/plex-postgresql
 sudo install -m 755 db_interpose_pg-linux-$(uname -m).so /usr/local/lib/plex-postgresql/db_interpose_pg.so

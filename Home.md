@@ -5,11 +5,12 @@ Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications
 ## Latest release: v0.9.35
 
 - 278 unit tests (220 SQL + 41 shadow elimination + 17 connection isolation) with GitHub Actions CI
-- Docker reliability: fresh-install crash fix, claim flow fix, migration fixes (v0.9.33)
-- SQL fix: GROUP BY / NULLS FIRST no longer corrupt DELETE/UPDATE statements (v0.9.33)
+- **Docker chown fix:** removed slow chown -R from standalone entrypoint (PR #7, v0.9.35)
+- **PostgreSQL restart recovery:** Plex fully recovers after PG restart, no Plex restart needed (v0.9.35)
+- Blobs UNIQUE index added, fixes ON CONFLICT upsert errors (v0.9.35)
+- Docker reliability: fresh-install crash fix, claim flow fix, migration fixes (v0.9.35)
 - Shadow SQLite elimination: decltype, column metadata from PostgreSQL (v0.9.32)
 - Single-row streaming mode for all READ queries (`PQsetSingleRowMode`) (v0.9.28)
-- Auto-reconnect after PostgreSQL restart (v0.9.18)
 
 ## Pages
 
