@@ -4,18 +4,13 @@ Ejecuta Plex Media Server con PostgreSQL en lugar de SQLite. No necesitas modifi
 
 Para la documentación completa en español, consulta [README.es.md](https://github.com/cgnl/plex-postgresql/blob/main/README.es.md) en el repositorio principal.
 
-## Última versión: v0.9.40
+## Última versión: v1.0.0
 
-- 299 tests unitarios (220 SQL + 41 shadow elimination + 17 connection isolation + 21 stmt cache) con CI en GitHub Actions
-- **Fix stmt duplicado:** detección SQLSTATE 42P05, DEALLOCATE ALL al iniciar conexión (v0.9.40)
-- **Recuperación stmt stale:** caché de prepared statements se invalida automáticamente tras reinicio de PG via SQLSTATE 26000 (v0.9.39)
-- **Exec retry:** `sqlite3_exec` ahora tiene la misma lógica de recuperación y reintentos que `sqlite3_step` (Issue #8, v0.9.38)
-- **Pool auto-grow:** el pool crece automáticamente cuando hay más hilos que slots configurados (Issue #9, v0.9.36)
-- **Recuperación reinicio PostgreSQL:** Plex se recupera tras reinicio de PG sin reiniciar Plex (v0.9.34)
-- Índice UNIQUE en blobs, corrige errores de upsert ON CONFLICT (v0.9.34)
-- Docker fiabilidad: corregido crash en instalación limpia, flujo de claim, migración (v0.9.33)
-- Eliminación de shadow SQLite: decltype y metadatos de columnas desde PostgreSQL (v0.9.32)
-- Reconexión automática tras reinicio de PostgreSQL (v0.9.18)
+- **Traductor SQL completamente migrado a Rust** — todo el pipeline de traducción SQLite→PostgreSQL ahora usa el motor AST `sqlparser-rs` de Rust. El traductor C fue eliminado. 525 tests en Rust.
+- **Módulos PG migrados a híbrido C/Rust** — los 7 módulos backend tienen su lógica core en Rust con shims delgados en C. ~550 tests en C en 25 suites.
+- **Total: 1,075+ tests** (525 Rust + ~550 C) con CI en GitHub Actions
+- **Tamaño del repositorio reducido** — de 243MB a 60MB eliminando target/ del historial
+- Docker y CI actualizados para la cadena de herramientas Rust
 
 ## Plataformas
 

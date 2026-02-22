@@ -13,22 +13,33 @@ The shim intercepts all `sqlite3_*` calls, translates SQL syntax (placeholders, 
 ## Architecture
 
 ```
-src/
-├── db_interpose_common.c      # Shared: function pointers, exception handling, fork handlers
-├── db_interpose_common.h      # Common declarations
-├── db_interpose_core.c        # macOS: fishhook + execinfo.h backtrace (368 lines)
-├── db_interpose_core_linux.c  # Linux: LD_PRELOAD + /proc/maps backtrace (646 lines)
-├── db_interpose_*.c           # Shared: open, exec, prepare, bind, step, column, metadata
-├── sql_translator.c           # SQLite -> PostgreSQL SQL translation
-├── sql_tr_*.c                 # Translation modules: functions, types, quotes, etc.
-└── pg_*.c                     # PostgreSQL client, connection pool, statement cache
+Layer 4+3: C interposer (~9,400 lines)        — fishhook, DYLD_INTERPOSE, LD_PRELOAD
+Layer 2:   Rust PG modules (hybrid C/Rust)     — pool, statement, cache, config, logging
+Layer 1:   Rust SQL translator (sqlparser-rs)   — full AST-based SQLite → PostgreSQL translation
 ```
 
-Platform-specific code reduced by 36% (2889 -> 1844 lines) through extraction of common modules.
+```
+src/
+├── db_interpose_common.c      # Shared: function pointers, exception handling, fork handlers
+├── db_interpose_core.c        # macOS: fishhook + DYLD_INTERPOSE initialization
+├── db_interpose_core_linux.c  # Linux: LD_PRELOAD + dlsym(RTLD_NEXT)
+├── db_interpose_*.c           # Shared: open, exec, prepare, bind, step, column, metadata
+├── sql_translator_rust_bridge.c  # C bridge to Rust sql-translator
+├── pg_*.c                     # Thin C shims calling Rust PG modules
+rust/sql-translator/src/
+├── lib.rs                     # Rust SQL translator (sqlparser-rs AST transforms)
+├── functions.rs               # Function translations (iif, strftime, etc.)
+├── keywords.rs                # Keyword translations (GLOB, COLLATE NOCASE)
+├── query.rs                   # Query structure (ORDER BY, LIMIT, CASE booleans)
+├── quotes.rs                  # Quote translations (backticks, brackets)
+├── placeholders.rs            # ? → $1 placeholder translation
+├── pg_logging.rs              # Rust logging, config, pool, statement, cache
+└── ...                        # Additional Rust modules
+```
 
 ## SQL Translation
 
-The translator handles SQLite-specific syntax automatically:
+Since v1.0.0, the SQL translator is fully implemented in Rust using `sqlparser-rs` for AST-based parsing and transformation (replacing the old C string-manipulation translator). The translator handles SQLite-specific syntax automatically:
 
 | SQLite | PostgreSQL |
 |--------|------------|

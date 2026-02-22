@@ -2,6 +2,15 @@
 
 For the full detailed changelog, see [CHANGELOG.md](https://github.com/cgnl/plex-postgresql/blob/main/CHANGELOG.md).
 
+## v1.0.0 (2026-02-22)
+
+- **SQL translator fully migrated to Rust** — entire SQLite→PostgreSQL translation pipeline now runs on Rust's `sqlparser-rs` AST engine. C translator removed. 525 Rust tests.
+- **PG modules migrated to hybrid C/Rust** — all 7 backend modules (pg_config, pg_logging, pg_client, pg_statement, pg_query_cache, pg_mem_telemetry, shim_alloc) now have core logic in Rust with thin C shims. ~550 C tests across 25 suites.
+- **C SQL translator removed** — `sql_tr_*.c`, `sql_translator.c`, and all related Makefile objects deleted.
+- **Docker and CI builds updated for Rust** — Dockerfiles, build_shim_musl.sh, and GitHub Actions workflows install Rust toolchain and build the sql-translator staticlib.
+- **Git repository size reduced** — removed accidentally committed `rust/sql-translator/target/` from history. Repo went from 243MB to 60MB.
+- **Total: 1,075+ tests** (525 Rust + ~550 C)
+
 ## v0.9.29 (2026-02-16)
 
 - **Fixed:** Connection isolation during streaming — `resolve_column_tables()` and `preload_decltype_cache()` no longer corrupt streaming connections; use alternate pool connections instead

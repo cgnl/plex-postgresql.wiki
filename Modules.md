@@ -4,41 +4,48 @@
 
 ```
 plex-postgresql/
-├── src/
-│   ├── db_interpose_core.c       macOS: DYLD_INTERPOSE + fishhook initialization
-│   ├── db_interpose_core_linux.c Linux: LD_PRELOAD + dlsym(RTLD_NEXT)
-│   ├── db_interpose_common.c/h   Shared: exception tracking, fork handlers, symbol loading
-│   ├── platform_backtrace.c      Unified backtrace (#ifdef for macOS/Linux frame collection)
-│   ├── db_interpose_open.c       sqlite3_open/close interception
-│   ├── db_interpose_prepare.c    sqlite3_prepare_v2 interception
-│   ├── db_interpose_bind.c       sqlite3_bind_* interception
-│   ├── db_interpose_step.c       sqlite3_step interception
-│   ├── db_interpose_column.c     sqlite3_column_* interception
-│   ├── db_interpose_value.c      sqlite3_value_* interception
-│   ├── db_interpose_metadata.c   sqlite3_column_name/count/decltype
-│   ├── db_interpose_exec.c       sqlite3_exec interception
-│   ├── db_interpose.h            Interpose declarations and macros
-│   ├── pg_types.h                Core type definitions
-│   ├── pg_config.c/h             Configuration loading + SQL classification
-│   ├── pg_logging.c/h            Thread-safe logging infrastructure
-│   ├── pg_client.c/h             Connection pool management + auto-reconnect
-│   ├── pg_statement.c/h          Statement lifecycle, reference counting
-│   ├── pg_query_cache.c/h        Query result caching (thread-local, TTL-based)
-│   ├── sql_translator.c          SQL translation orchestrator + TLS cache
-│   ├── sql_translator_internal.h Internal translator interfaces
-│   ├── sql_tr_helpers.c          String utilities (strdup, replace, etc.)
-│   ├── sql_tr_placeholders.c     ? → $1 placeholder translation
-│   ├── sql_tr_functions.c        Function translations (iif, strftime, etc.)
-│   ├── sql_tr_query.c            Query structure fixes (ORDER BY, LIMIT, CASE booleans)
-│   ├── sql_tr_groupby.c          GROUP BY strict mode rewriting + NULLS FIRST
-│   ├── sql_tr_types.c            Type translations (BLOB→BYTEA, DDL types)
-│   ├── sql_tr_quotes.c           Quote translations (backticks, brackets)
-│   ├── sql_tr_keywords.c         Keyword translations (GLOB, COLLATE NOCASE)
-│   ├── sql_tr_upsert.c           UPSERT/ON CONFLICT handling (28 table mappings)
-│   └── fishhook.c                macOS runtime symbol rebinding
+├── src/                           C interposer layer (Layer 4+3) + thin C shims
+│   ├── db_interpose_core.c        macOS: DYLD_INTERPOSE + fishhook initialization
+│   ├── db_interpose_core_linux.c  Linux: LD_PRELOAD + dlsym(RTLD_NEXT)
+│   ├── db_interpose_common.c/h    Shared: exception tracking, fork handlers, symbol loading
+│   ├── platform_backtrace.c       Unified backtrace (#ifdef for macOS/Linux)
+│   ├── db_interpose_open.c        sqlite3_open/close interception
+│   ├── db_interpose_prepare.c     sqlite3_prepare_v2 interception
+│   ├── db_interpose_bind.c        sqlite3_bind_* interception
+│   ├── db_interpose_step.c        sqlite3_step interception
+│   ├── db_interpose_column.c      sqlite3_column_* interception
+│   ├── db_interpose_value.c       sqlite3_value_* interception
+│   ├── db_interpose_metadata.c    sqlite3_column_name/count/decltype
+│   ├── db_interpose_exec.c        sqlite3_exec interception
+│   ├── db_interpose.h             Interpose declarations and macros
+│   ├── sql_translator_rust_bridge.c  C-to-Rust FFI bridge for sql-translator
+│   ├── str_utils.c                Portable string utilities
+│   ├── pg_config.c/h              Thin C shim → Rust config module
+│   ├── pg_logging.c/h             Thin C shim → Rust logging module
+│   ├── pg_client.c/h              Thin C shim → Rust pool module
+│   ├── pg_statement.c/h           Thin C shim → Rust statement module
+│   ├── pg_query_cache.c/h         Thin C shim → Rust cache module
+│   ├── pg_mem_telemetry.c/h       Thin C shim → Rust telemetry module
+│   ├── shim_alloc.c/h             Thin C shim → Rust alloc tracker
+│   ├── pg_types.h                 Core type definitions
+│   └── fishhook.c                 macOS runtime symbol rebinding
+├── rust/sql-translator/src/       Rust crate (Layer 1 + Layer 2)
+│   ├── lib.rs                     SQL translator entry point + FFI exports
+│   ├── functions.rs               Function translations (iif, strftime, etc.)
+│   ├── keywords.rs                Keyword translations (GLOB, COLLATE NOCASE)
+│   ├── query.rs                   Query structure (ORDER BY, LIMIT, CASE booleans)
+│   ├── quotes.rs                  Quote translations (backticks, brackets)
+│   ├── placeholders.rs            ? → $1 placeholder translation
+│   ├── pg_logging.rs              Logging, log rotation, level filtering
+│   ├── pg_config.rs               Environment config, SQL classification
+│   ├── pg_client.rs               Connection pool management
+│   ├── pg_statement.rs            Statement lifecycle, reference counting
+│   ├── pg_query_cache.rs          Query result caching (thread-local)
+│   ├── pg_mem_telemetry.rs        Optional allocation counters
+│   └── shim_alloc.rs              Lock-free allocation tracker
 ├── include/
-│   ├── sql_translator.h          Translator public interface
-│   └── fishhook.h                fishhook public interface
+│   ├── sql_translator.h           Translator public interface (C FFI)
+│   └── fishhook.h                 fishhook public interface
 ├── scripts/
 │   ├── install_wrappers.sh       Install Plex wrappers (macOS)
 │   ├── install_wrappers_linux.sh Install Plex wrappers (Linux)
@@ -72,7 +79,7 @@ plex-postgresql/
 │   ├── sqlite_schema.sql         Reference SQLite schema
 │   └── sqlite_column_types.sql   Column type mapping reference
 ├── .github/workflows/
-│   ├── ci.yml                    Unit test CI (722 tests, Linux)
+│   ├── ci.yml                    Unit test CI (1,075+ tests, Linux)
 │   ├── docker-publish.yml        Docker image publishing
 │   ├── release-linux-artifacts.yml  Linux release build (aarch64 + x86_64)
 │   └── release-macos-artifacts.yml  macOS release build (universal binary)
@@ -108,30 +115,32 @@ Unified backtrace module for both platforms. Uses `#ifdef __APPLE__` for platfor
 | `db_interpose_metadata.c` | `sqlite3_column_name`, `sqlite3_column_count`, `sqlite3_column_decltype`, `sqlite3_changes`, `sqlite3_last_insert_rowid` |
 | `db_interpose_exec.c` | `sqlite3_exec` |
 
-### Translation Modules
+### SQL Translator (Rust — `rust/sql-translator/src/`)
+
+Since v1.0.0, the SQL translator is fully implemented in Rust using `sqlparser-rs` for AST-based parsing and transformation.
 
 | Module | Responsibility |
 |--------|---------------|
-| `sql_translator.c` | Main orchestrator, thread-local cache management |
-| `sql_tr_helpers.c` | String utilities (strdup, replace, etc.) |
-| `sql_tr_placeholders.c` | `?` → `$1`, `:name` → `$2` |
-| `sql_tr_functions.c` | `iif` → `CASE`, `strftime` → `EXTRACT`, `IFNULL` → `COALESCE`, `typeof` → `pg_typeof`, `unixepoch`, `json_each` |
-| `sql_tr_query.c` | Query structure fixes (ORDER BY, LIMIT -1, forward-ref joins, CASE boolean 0/1 → FALSE/TRUE) |
-| `sql_tr_groupby.c` | GROUP BY strict mode rewriting (PostgreSQL requires all non-aggregate columns), NULLS FIRST ordering |
-| `sql_tr_types.c` | `BLOB` → `BYTEA`, DDL type translation (`datetime`, `integer`, etc.), `sqlite_master` → `pg_catalog` |
-| `sql_tr_quotes.c` | Backticks → double quotes, bracket quotes → double quotes |
-| `sql_tr_keywords.c` | `GLOB` → `LIKE`, `COLLATE NOCASE` → `ILIKE`, operator spacing |
-| `sql_tr_upsert.c` | `INSERT OR REPLACE` → `ON CONFLICT DO UPDATE` with 28 table-specific conflict target mappings, special column handling (updated_at COALESCE, view_count GREATEST) |
+| `lib.rs` | Entry point, FFI exports (`rust_translate_sql`), AST transform pipeline |
+| `functions.rs` | `iif` → `CASE`, `strftime` → `EXTRACT`, `IFNULL` → `COALESCE`, `typeof`, `unixepoch`, `json_each` |
+| `keywords.rs` | `GLOB` → `LIKE`, `COLLATE NOCASE` → `ILIKE`, operator spacing |
+| `query.rs` | Query structure (ORDER BY, LIMIT -1, forward-ref joins, CASE boolean, GROUP BY) |
+| `quotes.rs` | Backtick/bracket → double-quote identifier translation |
+| `placeholders.rs` | `?` → `$1`, `:name` → `$N` numbered parameter translation |
 
-### PostgreSQL Client
+### PG Backend Modules (Rust — `rust/sql-translator/src/pg_*.rs`)
 
-| Module | Responsibility |
-|--------|---------------|
-| `pg_client.c` | Connection pool (50 default, max 200, auto-grow), auto-reconnect, prepared statement cache (512-entry hash per connection), SQLSTATE 26000/42P05 detection, DEALLOCATE ALL at init |
-| `pg_statement.c` | Statement lifecycle, reference counting, metadata settings upsert |
-| `pg_query_cache.c` | Query result caching (thread-local, TTL-based eviction) |
-| `pg_config.c` | Environment variable configuration, SQL classification (should_redirect, is_write/read_operation) |
-| `pg_logging.c` | Thread-safe logging, deadlock prevention |
+All PG modules have their core logic in Rust with thin C shims for FFI.
+
+| Rust Module | C Shim | Responsibility |
+|-------------|--------|---------------|
+| `pg_client.rs` | `pg_client.c` | Connection pool (50 default, max 200, auto-grow), auto-reconnect, SQLSTATE 26000/42P05 detection, DEALLOCATE ALL |
+| `pg_statement.rs` | `pg_statement.c` | Statement lifecycle, reference counting, metadata settings upsert |
+| `pg_query_cache.rs` | `pg_query_cache.c` | Query result caching (thread-local, TTL-based eviction) |
+| `pg_config.rs` | `pg_config.c` | Environment config, SQL classification (should_redirect, is_write/read_operation) |
+| `pg_logging.rs` | `pg_logging.c` | Thread-safe logging, level filtering, log rotation |
+| `pg_mem_telemetry.rs` | `pg_mem_telemetry.c` | Optional allocation counters |
+| `shim_alloc.rs` | `shim_alloc.c` | Lock-free allocation tracker |
 
 ## Caching Architecture
 
@@ -344,44 +353,22 @@ PostgreSQL SQL
 
 ## Testing
 
-### Test Suites
+### Overview
 
-785 tests across 24 suites. CI runs 743 tests (20 suites); 3 suites (test-api, test-expanded, test-params) require the shim loaded via LD_PRELOAD and 1 suite (test-stack-macos) is macOS-only.
+1,075+ tests total: 525 Rust + ~550 C across 25 suites.
 
-| Makefile Target | Test File | Tests | Description |
-|-----------------|-----------|-------|-------------|
-| `test-sql` | `test_sql_translator.c` | 220 | Full SQL translation pipeline |
-| `test-config` | `test_pg_config.c` | 63 | SQL classification (should_redirect, should_skip) |
-| `test-upsert` | `test_upsert.c` | 59 | UPSERT: 28 conflict targets, special columns |
-| `test-types` | `test_type_normalization.c` | 42 | decltype normalization for SOCI |
-| `test-shadow-elim` | `test_shadow_elimination.c` | 41 | Shadow SQLite elimination |
-| `test-soci` | `test_decltype_soci_compat.c` | 41 | SOCI std::bad_cast prevention |
-| `test-groupby` | `test_group_by_rewriter.c` | 31 | GROUP BY rewriting + NULLS FIRST |
-| `test-crash` | `test_crash_scenarios.c` | 27 | Crash scenarios from production |
-| `test-bind` | `test_bind_helpers.c` | 27 | Binary detection, hex encoding |
-| `test-common` | `test_common_helpers.c` | 25 | is_library_db_path, simple_str_replace |
-| `test-cache` | `test_query_cache.c` | 25 | Query result cache (TTL, eviction) |
-| `test-statement` | `test_statement_helpers.c` | 23 | metadata_settings upsert, ID extraction |
-| `test-stmt-cache` | `test_stmt_cache.c` | 21 | Prepared stmt cache: hash, lookup, add, clear, SQLSTATE 42P05/26000, eviction |
-| `test-recursion` | `test_recursion.c` | 17 | Recursion guards, stack protection |
-| `test-isolation` | `test_connection_isolation.c` | 17 | Connection isolation, streaming_active flag |
-| `test-exception` | `test_exception_handler.c` | 17 | C++ exception interception |
-| `test-buffer` | `test_buffer_pool.c` | 14 | column_text buffer expansion |
-| `test-reaper` | `test_pool_reaper.c` | 12 | Connection pool idle reaper |
-| `test-fts` | `test_fts_quotes.c` | 10 | FTS escaped quote handling |
-| `test-fork` | `test_fork_safety.c` | 9 | pthread_atfork handlers |
-| `test-logging` | `test_logging_deadlock.c` | 9 | Logging deadlock prevention |
-| `test-tls` | `test_tls_cache.c` | 7 | Thread-local storage cache |
-| `test-parity` | `test_platform_parity.c` | 66 | Shared symbol loading, unified backtrace |
-| `test-api` | `test_sqlite_api.c` | -- | SQLite API (requires shim) |
-| `test-expanded` | `test_expanded_sql.c` | -- | expanded_sql + booleans (requires shim) |
-| `test-params` | `test_bind_parameter_index.c` | -- | Named params (requires shim) |
-
-### Running Tests
+### Rust Tests (525 tests)
 
 ```bash
-make unit-test    # All 785 tests (24 suites, requires shim + PostgreSQL)
-make ci-test      # CI-safe 743 tests (20 suites, no shim needed)
-make test-sql     # Just SQL translator (220 tests)
-make test-upsert  # Just UPSERT (59 tests)
+cd rust/sql-translator && cargo test    # All 525 Rust tests
+```
+
+- 318 lib tests — SQL translation, AST transforms, function/keyword/query/quote/placeholder handling
+- 54 batch1 + 51 batch2 + 42 batch3 + 60 batch4 — integration tests covering all Plex query patterns
+
+### C Tests (~550 tests across 25 suites)
+
+```bash
+make unit-test    # All C tests (25 suites)
+make ci-test      # CI-safe subset (no LD_PRELOAD needed)
 ```
