@@ -4,9 +4,10 @@ Ejecuta Plex Media Server con PostgreSQL en lugar de SQLite. No necesitas modifi
 
 Para la documentación completa en español, consulta [README.es.md](https://github.com/cgnl/plex-postgresql/blob/main/README.es.md) en el repositorio principal.
 
-## Última versión: v0.9.39
+## Última versión: v0.9.40
 
-- 278 tests unitarios (220 SQL + 41 shadow elimination + 17 connection isolation) con CI en GitHub Actions
+- 299 tests unitarios (220 SQL + 41 shadow elimination + 17 connection isolation + 21 stmt cache) con CI en GitHub Actions
+- **Fix stmt duplicado:** detección SQLSTATE 42P05, DEALLOCATE ALL al iniciar conexión (v0.9.40)
 - **Recuperación stmt stale:** caché de prepared statements se invalida automáticamente tras reinicio de PG via SQLSTATE 26000 (v0.9.39)
 - **Exec retry:** `sqlite3_exec` ahora tiene la misma lógica de recuperación y reintentos que `sqlite3_step` (Issue #8, v0.9.38)
 - **Pool auto-grow:** el pool crece automáticamente cuando hay más hilos que slots configurados (Issue #9, v0.9.36)
