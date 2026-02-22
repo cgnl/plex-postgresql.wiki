@@ -127,7 +127,7 @@ Unified backtrace module for both platforms. Uses `#ifdef __APPLE__` for platfor
 
 | Module | Responsibility |
 |--------|---------------|
-| `pg_client.c` | Connection pool (150 default, max 200, auto-grow), auto-reconnect, prepared statement cache (512-entry hash per connection), SQLSTATE 26000/42P05 detection, DEALLOCATE ALL at init |
+| `pg_client.c` | Connection pool (50 default, max 200, auto-grow), auto-reconnect, prepared statement cache (512-entry hash per connection), SQLSTATE 26000/42P05 detection, DEALLOCATE ALL at init |
 | `pg_statement.c` | Statement lifecycle, reference counting, metadata settings upsert |
 | `pg_query_cache.c` | Query result caching (thread-local, TTL-based eviction) |
 | `pg_config.c` | Environment variable configuration, SQL classification (should_redirect, is_write/read_operation) |
