@@ -2,7 +2,7 @@
 
 Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications required.
 
-## Latest release: v0.9.39
+## Latest release: v0.9.40
 
 - 278 unit tests (220 SQL + 41 shadow elimination + 17 connection isolation) with GitHub Actions CI
 - **Stale stmt recovery:** prepared statement cache auto-invalidated after PG restart via SQLSTATE 26000 (v0.9.39)
