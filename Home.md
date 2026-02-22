@@ -2,7 +2,7 @@
 
 Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications required.
 
-## Latest release: v0.9.38
+## Latest release: v0.9.39
 
 - 278 unit tests (220 SQL + 41 shadow elimination + 17 connection isolation) with GitHub Actions CI
 - **Exec retry:** `sqlite3_exec` now has the same connection recovery and retry logic as `sqlite3_step` (Issue #8, v0.9.38)
