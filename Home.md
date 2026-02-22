@@ -5,6 +5,7 @@ Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications
 ## Latest release: v0.9.39
 
 - 278 unit tests (220 SQL + 41 shadow elimination + 17 connection isolation) with GitHub Actions CI
+- **Stale stmt recovery:** prepared statement cache auto-invalidated after PG restart via SQLSTATE 26000 (v0.9.39)
 - **Exec retry:** `sqlite3_exec` now has the same connection recovery and retry logic as `sqlite3_step` (Issue #8, v0.9.38)
 - **Pool auto-grow:** pool automatically grows when threads exceed configured size, prevents lockout (Issue #9, v0.9.36)
 - **Docker chown fix:** removed slow chown -R from standalone entrypoint (PR #7, v0.9.35)
