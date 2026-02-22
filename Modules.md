@@ -58,7 +58,7 @@ plex-postgresql/
 │   ├── benchmark_multiprocess.py Multi-process concurrent access test
 │   └── benchmark_locking.py      Database locking contention test
 ├── tests/
-│   ├── src/                      Unit test sources (25 files)
+│   ├── src/                      Unit test sources (38 files)
 │   ├── test_group_by_rewriter.c  GROUP BY rewriter test (31 tests)
 │   ├── bench_cache.c             Cache implementation benchmark
 │   ├── bench_translation.c       Translation pipeline benchmark
@@ -127,7 +127,7 @@ Unified backtrace module for both platforms. Uses `#ifdef __APPLE__` for platfor
 
 | Module | Responsibility |
 |--------|---------------|
-| `pg_client.c` | Connection pool (50 connections default, max 100), auto-reconnect on failure |
+| `pg_client.c` | Connection pool (150 default, max 200, auto-grow), auto-reconnect, prepared statement cache (512-entry hash per connection), SQLSTATE 26000/42P05 detection, DEALLOCATE ALL at init |
 | `pg_statement.c` | Statement lifecycle, reference counting, metadata settings upsert |
 | `pg_query_cache.c` | Query result caching (thread-local, TTL-based eviction) |
 | `pg_config.c` | Environment variable configuration, SQL classification (should_redirect, is_write/read_operation) |
@@ -346,14 +346,15 @@ PostgreSQL SQL
 
 ### Test Suites
 
-764 tests across 23 suites. CI runs 722 tests (19 suites); 3 suites (test-api, test-expanded, test-params) require the shim loaded via LD_PRELOAD and 1 suite (test-stack-macos) is macOS-only.
+785 tests across 24 suites. CI runs 743 tests (20 suites); 3 suites (test-api, test-expanded, test-params) require the shim loaded via LD_PRELOAD and 1 suite (test-stack-macos) is macOS-only.
 
 | Makefile Target | Test File | Tests | Description |
 |-----------------|-----------|-------|-------------|
-| `test-sql` | `test_sql_translator.c` | 198 | Full SQL translation pipeline |
+| `test-sql` | `test_sql_translator.c` | 220 | Full SQL translation pipeline |
 | `test-config` | `test_pg_config.c` | 63 | SQL classification (should_redirect, should_skip) |
 | `test-upsert` | `test_upsert.c` | 59 | UPSERT: 28 conflict targets, special columns |
 | `test-types` | `test_type_normalization.c` | 42 | decltype normalization for SOCI |
+| `test-shadow-elim` | `test_shadow_elimination.c` | 41 | Shadow SQLite elimination |
 | `test-soci` | `test_decltype_soci_compat.c` | 41 | SOCI std::bad_cast prevention |
 | `test-groupby` | `test_group_by_rewriter.c` | 31 | GROUP BY rewriting + NULLS FIRST |
 | `test-crash` | `test_crash_scenarios.c` | 27 | Crash scenarios from production |
@@ -361,7 +362,9 @@ PostgreSQL SQL
 | `test-common` | `test_common_helpers.c` | 25 | is_library_db_path, simple_str_replace |
 | `test-cache` | `test_query_cache.c` | 25 | Query result cache (TTL, eviction) |
 | `test-statement` | `test_statement_helpers.c` | 23 | metadata_settings upsert, ID extraction |
+| `test-stmt-cache` | `test_stmt_cache.c` | 21 | Prepared stmt cache: hash, lookup, add, clear, SQLSTATE 42P05/26000, eviction |
 | `test-recursion` | `test_recursion.c` | 17 | Recursion guards, stack protection |
+| `test-isolation` | `test_connection_isolation.c` | 17 | Connection isolation, streaming_active flag |
 | `test-exception` | `test_exception_handler.c` | 17 | C++ exception interception |
 | `test-buffer` | `test_buffer_pool.c` | 14 | column_text buffer expansion |
 | `test-reaper` | `test_pool_reaper.c` | 12 | Connection pool idle reaper |
@@ -377,8 +380,8 @@ PostgreSQL SQL
 ### Running Tests
 
 ```bash
-make unit-test    # All 764 tests (23 suites, requires shim + PostgreSQL)
-make ci-test      # CI-safe 722 tests (19 suites, no shim needed)
-make test-sql     # Just SQL translator (198 tests)
+make unit-test    # All 785 tests (24 suites, requires shim + PostgreSQL)
+make ci-test      # CI-safe 743 tests (20 suites, no shim needed)
+make test-sql     # Just SQL translator (220 tests)
 make test-upsert  # Just UPSERT (59 tests)
 ```
