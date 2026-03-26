@@ -2,6 +2,17 @@
 
 For the full detailed changelog, see [CHANGELOG.md](https://github.com/cgnl/plex-postgresql/blob/main/CHANGELOG.md).
 
+## v1.1.0 (2026-03-26)
+
+- **100% Rust shim runtime** — all C interpose/runtime code eliminated. The shim compiles entirely from Rust into a single static library linked into the dylib/so. No C object files remain.
+- **Module split** — monolithic Rust files split into focused submodules: `db_interpose_column/`, `db_interpose_common/`, `db_interpose_step/`, `db_interpose_prepare/`, `pg_client/`, `pg_statement/`, and 15+ other module directories.
+- **Fixed: connection mutex self-deadlock** — `PgConnection.mutex` changed from `PTHREAD_MUTEX_DEFAULT` to `PTHREAD_MUTEX_RECURSIVE`, fixing self-deadlock when `ensure_pg_result_for_metadata` calls `resolve_column_tables_impl` on the same connection.
+- **Fixed: connection mutex convoy** — `ensure_pg_result_for_metadata` now releases the connection mutex before calling `resolve_column_tables`, preventing thread convoy effects.
+- **Fixed: ABBA deadlock (stmt/LOGGER)** — logging calls removed from inside stmt/conn mutex scopes. Logger uses `try_lock` with stderr fallback.
+- **Fixed: stack overflow** — thread-local text buffers (512KB) heap-allocated via `Box::new()` for Plex's 544K worker stacks.
+- **Fixed: rusqlite 0.32 compat** — tests updated for API changes.
+- **Total: 712 tests passing**
+
 ## v1.0.0 (2026-02-22)
 
 - **SQL translator fully migrated to Rust** — entire SQLite→PostgreSQL translation pipeline now runs on Rust's `sqlparser-rs` AST engine. C translator removed. 525 Rust tests.

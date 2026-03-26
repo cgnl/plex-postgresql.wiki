@@ -4,48 +4,39 @@
 
 ```
 plex-postgresql/
-├── src/                           C interposer layer (Layer 4+3) + thin C shims
-│   ├── db_interpose_core.c        macOS: DYLD_INTERPOSE + fishhook initialization
-│   ├── db_interpose_core_linux.c  Linux: LD_PRELOAD + dlsym(RTLD_NEXT)
-│   ├── db_interpose_common.c/h    Shared: exception tracking, fork handlers, symbol loading
-│   ├── platform_backtrace.c       Unified backtrace (#ifdef for macOS/Linux)
-│   ├── db_interpose_open.c        sqlite3_open/close interception
-│   ├── db_interpose_prepare.c     sqlite3_prepare_v2 interception
-│   ├── db_interpose_bind.c        sqlite3_bind_* interception
-│   ├── db_interpose_step.c        sqlite3_step interception
-│   ├── db_interpose_column.c      sqlite3_column_* interception
-│   ├── db_interpose_value.c       sqlite3_value_* interception
-│   ├── db_interpose_metadata.c    sqlite3_column_name/count/decltype
-│   ├── db_interpose_exec.c        sqlite3_exec interception
-│   ├── db_interpose.h             Interpose declarations and macros
-│   ├── sql_translator_rust_bridge.c  C-to-Rust FFI bridge for sql-translator
-│   ├── str_utils.c                Portable string utilities
-│   ├── pg_config.c/h              Thin C shim → Rust config module
-│   ├── pg_logging.c/h             Thin C shim → Rust logging module
-│   ├── pg_client.c/h              Thin C shim → Rust pool module
-│   ├── pg_statement.c/h           Thin C shim → Rust statement module
-│   ├── pg_query_cache.c/h         Thin C shim → Rust cache module
-│   ├── pg_mem_telemetry.c/h       Thin C shim → Rust telemetry module
-│   ├── shim_alloc.c/h             Thin C shim → Rust alloc tracker
-│   ├── pg_types.h                 Core type definitions
-│   └── fishhook.c                 macOS runtime symbol rebinding
-├── rust/sql-translator/src/       Rust crate (Layer 1 + Layer 2)
-│   ├── lib.rs                     SQL translator entry point + FFI exports
-│   ├── functions.rs               Function translations (iif, strftime, etc.)
-│   ├── keywords.rs                Keyword translations (GLOB, COLLATE NOCASE)
-│   ├── query.rs                   Query structure (ORDER BY, LIMIT, CASE booleans)
-│   ├── quotes.rs                  Quote translations (backticks, brackets)
-│   ├── placeholders.rs            ? → $1 placeholder translation
-│   ├── pg_logging.rs              Logging, log rotation, level filtering
+├── rust/plex-pg-core/src/         100% Rust shim runtime
+│   ├── lib.rs                     Crate root + module declarations
+│   ├── c_abi/                     C ABI entry points (sqlite3_* interception)
+│   ├── runtime_macos.rs           macOS: DYLD_INTERPOSE + fishhook init
+│   ├── runtime_linux.rs           Linux: LD_PRELOAD + dlsym(RTLD_NEXT)
+│   ├── db_interpose_common/       Exception tracking, fork handlers, symbol loading
+│   ├── db_interpose_open.rs       sqlite3_open/close interception
+│   ├── db_interpose_prepare/      sqlite3_prepare_v2 + SQL translation
+│   ├── db_interpose_bind/         sqlite3_bind_* interception
+│   ├── db_interpose_step/         sqlite3_step + execution control
+│   ├── db_interpose_step_read_utils/   READ query execution (eager/streaming)
+│   ├── db_interpose_step_write_utils/  WRITE query execution
+│   ├── db_interpose_column/       sqlite3_column_* (text, int, blob, type, decltype)
+│   ├── db_interpose_value/        sqlite3_value_* interception
+│   ├── db_interpose_metadata/     Collation, connection state helpers
+│   ├── db_interpose_exec/         sqlite3_exec interception
+│   ├── db_interpose_stmt_lifecycle/  Statement finalize/reset
+│   ├── pg_client/                 Connection pool (50 default, auto-grow, TLS cache)
+│   ├── pg_statement/              Statement lifecycle, registry, value pool
+│   ├── pg_query_cache.rs          Query result caching (thread-local, TTL)
 │   ├── pg_config.rs               Environment config, SQL classification
-│   ├── pg_client.rs               Connection pool management
-│   ├── pg_statement.rs            Statement lifecycle, reference counting
-│   ├── pg_query_cache.rs          Query result caching (thread-local)
-│   ├── pg_mem_telemetry.rs        Optional allocation counters
-│   └── shim_alloc.rs              Lock-free allocation tracker
+│   ├── pg_logging.rs              Thread-safe logging, rotation, try_lock fallback
+│   ├── functions.rs               Function translations (iif, strftime, etc.)
+│   ├── keywords/                  Keyword translations (GLOB, COLLATE NOCASE)
+│   ├── query.rs                   Query structure (ORDER BY, LIMIT, CASE)
+│   ├── quotes.rs                  Quote translations (backticks → double-quotes)
+│   ├── upsert.rs                  INSERT OR REPLACE → ON CONFLICT DO UPDATE
+│   ├── fishhook.rs                macOS runtime symbol rebinding
+│   └── ffi_types.rs               Core type definitions (PgStmt, PgConnection)
+├── src/                           Legacy C headers (documentation only)
 ├── include/
 │   ├── sql_translator.h           Translator public interface (C FFI)
-│   └── fishhook.h                 fishhook public interface
+│   └── legacy/                    Archived C headers for reference
 ├── scripts/
 │   ├── install_wrappers.sh       Install Plex wrappers (macOS)
 │   ├── install_wrappers_linux.sh Install Plex wrappers (Linux)
@@ -88,59 +79,44 @@ plex-postgresql/
 
 ## Module Overview
 
-### Core Interposition
+Since v1.1.0, the entire shim runtime is pure Rust. No C object files remain.
 
-#### db_interpose_core.c (macOS)
-Entry point for macOS. Uses `DYLD_INTERPOSE` for static interposition and `fishhook` for runtime symbol rebinding to intercept SQLite calls from dynamically loaded libraries (like SOCI).
-
-#### db_interpose_core_linux.c (Linux)
-Entry point for Linux. Uses `LD_PRELOAD` with `dlsym(RTLD_NEXT)` to intercept SQLite calls.
-
-#### db_interpose_common.c
-Platform-independent shared code: exception type tracking (`__cxa_throw` interception), fork safety handlers (`pthread_atfork`), signal handlers for crash diagnostics, `common_load_sqlite_symbols()` shared dlsym loading for both platforms (~60 functions), symbol verification, and common initialization/cleanup.
-
-#### platform_backtrace.c
-Unified backtrace module for both platforms. Uses `#ifdef __APPLE__` for platform-specific frame collection (`backtrace()` on macOS, manual frame walking on Linux) and symbol resolution (`backtrace_symbols()` on macOS, `dladdr()` + `/proc/self/maps` on Linux). Shared rendering with box-drawing characters and LOG_ERROR output.
-
-### Interception Modules
+### Interception Modules (Rust — `rust/plex-pg-core/src/`)
 
 | Module | Functions Intercepted |
 |--------|----------------------|
-| `db_interpose_open.c` | `sqlite3_open`, `sqlite3_open_v2`, `sqlite3_close`, `sqlite3_close_v2` |
-| `db_interpose_prepare.c` | `sqlite3_prepare_v2`, `sqlite3_prepare16_v2`, `sqlite3_finalize` |
-| `db_interpose_bind.c` | `sqlite3_bind_*` (int, int64, double, text, blob, null), `sqlite3_clear_bindings`, `sqlite3_bind_parameter_index` |
-| `db_interpose_step.c` | `sqlite3_step`, `sqlite3_reset` |
-| `db_interpose_column.c` | `sqlite3_column_*` (int, int64, double, text, blob, bytes, type), `sqlite3_column_value`, `sqlite3_data_count` |
-| `db_interpose_value.c` | `sqlite3_value_*` (type, text, int, int64, double, bytes, blob) |
-| `db_interpose_metadata.c` | `sqlite3_column_name`, `sqlite3_column_count`, `sqlite3_column_decltype`, `sqlite3_changes`, `sqlite3_last_insert_rowid` |
-| `db_interpose_exec.c` | `sqlite3_exec` |
+| `db_interpose_open.rs` | `sqlite3_open`, `sqlite3_open_v2`, `sqlite3_close`, `sqlite3_close_v2` |
+| `db_interpose_prepare/` | `sqlite3_prepare_v2`, `sqlite3_prepare16_v2`, `sqlite3_finalize` |
+| `db_interpose_bind/` | `sqlite3_bind_*` (int, int64, double, text, blob, null), `sqlite3_clear_bindings` |
+| `db_interpose_step/` | `sqlite3_step`, `sqlite3_reset` |
+| `db_interpose_column/` | `sqlite3_column_*` (int, int64, double, text, blob, bytes, type, decltype, name, count, value) |
+| `db_interpose_value/` | `sqlite3_value_*` (type, text, int, int64, double, bytes, blob) |
+| `db_interpose_exec/` | `sqlite3_exec` |
+| `db_interpose_stmt_lifecycle/` | `sqlite3_finalize`, `sqlite3_reset`, ring tracking |
 
-### SQL Translator (Rust — `rust/sql-translator/src/`)
+### PG Backend Modules (Rust — `rust/plex-pg-core/src/`)
 
-Since v1.0.0, the SQL translator is fully implemented in Rust using `sqlparser-rs` for AST-based parsing and transformation.
+All PG modules are pure Rust with `#[no_mangle] extern "C"` FFI exports.
 
 | Module | Responsibility |
 |--------|---------------|
-| `lib.rs` | Entry point, FFI exports (`rust_translate_sql`), AST transform pipeline |
-| `functions.rs` | `iif` → `CASE`, `strftime` → `EXTRACT`, `IFNULL` → `COALESCE`, `typeof`, `unixepoch`, `json_each` |
-| `keywords.rs` | `GLOB` → `LIKE`, `COLLATE NOCASE` → `ILIKE`, operator spacing |
+| `pg_client/` | Connection pool (50 default, max 200, auto-grow), TLS cache, auto-reconnect, SQLSTATE detection |
+| `pg_statement/` | Statement lifecycle, registry, reference counting, value pool, TLS cache |
+| `pg_query_cache.rs` | Query result caching (thread-local, TTL-based eviction) |
+| `pg_config.rs` | Environment config, SQL classification |
+| `pg_logging.rs` | Thread-safe logging, level filtering, log rotation, `try_lock` deadlock prevention |
+| `shim_alloc.rs` | Lock-free allocation tracker |
+
+### SQL Translator (Rust)
+
+| Module | Responsibility |
+|--------|---------------|
+| `lib.rs` | Entry point, FFI exports, AST transform pipeline |
+| `functions.rs` | `iif` → `CASE`, `strftime` → `EXTRACT`, `IFNULL` → `COALESCE`, `typeof`, `json_each` |
+| `keywords/` | `GLOB` → `LIKE`, `COLLATE NOCASE` → `ILIKE`, operator spacing |
 | `query.rs` | Query structure (ORDER BY, LIMIT -1, forward-ref joins, CASE boolean, GROUP BY) |
 | `quotes.rs` | Backtick/bracket → double-quote identifier translation |
-| `placeholders.rs` | `?` → `$1`, `:name` → `$N` numbered parameter translation |
-
-### PG Backend Modules (Rust — `rust/sql-translator/src/pg_*.rs`)
-
-All PG modules have their core logic in Rust with thin C shims for FFI.
-
-| Rust Module | C Shim | Responsibility |
-|-------------|--------|---------------|
-| `pg_client.rs` | `pg_client.c` | Connection pool (50 default, max 200, auto-grow), auto-reconnect, SQLSTATE 26000/42P05 detection, DEALLOCATE ALL |
-| `pg_statement.rs` | `pg_statement.c` | Statement lifecycle, reference counting, metadata settings upsert |
-| `pg_query_cache.rs` | `pg_query_cache.c` | Query result caching (thread-local, TTL-based eviction) |
-| `pg_config.rs` | `pg_config.c` | Environment config, SQL classification (should_redirect, is_write/read_operation) |
-| `pg_logging.rs` | `pg_logging.c` | Thread-safe logging, level filtering, log rotation |
-| `pg_mem_telemetry.rs` | `pg_mem_telemetry.c` | Optional allocation counters |
-| `shim_alloc.rs` | `shim_alloc.c` | Lock-free allocation tracker |
+| `upsert.rs` | `INSERT OR REPLACE` → `ON CONFLICT DO UPDATE` (28 table mappings) |
 
 ## Caching Architecture
 
@@ -355,20 +331,13 @@ PostgreSQL SQL
 
 ### Overview
 
-1,075+ tests total: 525 Rust + ~550 C across 25 suites.
+712+ tests total, all in Rust.
 
-### Rust Tests (525 tests)
-
-```bash
-cd rust/sql-translator && cargo test    # All 525 Rust tests
-```
-
-- 318 lib tests — SQL translation, AST transforms, function/keyword/query/quote/placeholder handling
-- 54 batch1 + 51 batch2 + 42 batch3 + 60 batch4 — integration tests covering all Plex query patterns
-
-### C Tests (~550 tests across 25 suites)
+### Running Tests
 
 ```bash
-make unit-test    # All C tests (25 suites)
-make ci-test      # CI-safe subset (no LD_PRELOAD needed)
+cd rust/plex-pg-core && cargo test    # All 712 Rust tests
 ```
+
+- 679 lib tests — SQL translation, AST transforms, interpose logic, pool management, statement lifecycle
+- 33 integration tests — SQLite API compatibility, expanded SQL, bind parameters, pool behavior, shadow fallback
