@@ -4,13 +4,13 @@ Ejecuta Plex Media Server con PostgreSQL en lugar de SQLite. No necesitas modifi
 
 Para la documentación completa en español, consulta [README.es.md](https://github.com/cgnl/plex-postgresql/blob/main/README.es.md) en el repositorio principal.
 
-## Última versión: v1.0.0
+## Última versión: v1.1.0
 
-- **Traductor SQL completamente migrado a Rust** — todo el pipeline de traducción SQLite→PostgreSQL ahora usa el motor AST `sqlparser-rs` de Rust. El traductor C fue eliminado. 525 tests en Rust.
-- **Módulos PG migrados a híbrido C/Rust** — los 7 módulos backend tienen su lógica core en Rust con shims delgados en C. ~550 tests en C en 25 suites.
-- **Total: 1,075+ tests** (525 Rust + ~550 C) con CI en GitHub Actions
-- **Tamaño del repositorio reducido** — de 243MB a 60MB eliminando target/ del historial
-- Docker y CI actualizados para la cadena de herramientas Rust
+- **Shim 100% Rust** — todo el código runtime C ha sido eliminado. El modelo de propiedad de Rust previene fugas de memoria, desbordamientos de buffer y errores use-after-free por diseño.
+- **Arquitectura modular** — archivos monolíticos divididos en submódulos enfocados
+- **Correcciones de deadlock** — mutex recursivo, tiempos de bloqueo reducidos, logging lock-free
+- **713 tests pasando** en suites unitarias, de integración y compatibilidad
+- CI completo en GitHub Actions (clippy, tests macOS + Linux, builds multi-arch)
 
 ## Plataformas
 
