@@ -2,7 +2,7 @@
 
 Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications required.
 
-## Latest release: v1.1.0
+## Latest release: v1.2.0
 
 **100% Rust shim runtime.** All C runtime code has been eliminated. The shim is now pure Rust, compiled to a single `.dylib`/`.so`.
 
