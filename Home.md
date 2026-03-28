@@ -26,5 +26,6 @@ Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications
 - [Benchmarks](Benchmarks) — SQLite vs PostgreSQL performance comparison
 - [Troubleshooting](Troubleshooting) — Common issues, debugging, known limitations
 - [Changelog](Changelog) — Release history and bug fixes
+- [README as Gaeilge](README-GA) — Doiciméadacht as Gaeilge
 - [README in het Nederlands](README-NL) — Documentatie in het Nederlands
 - [README en Español](README-ES) — Documentación en español
