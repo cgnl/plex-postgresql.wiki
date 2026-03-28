@@ -2,6 +2,20 @@
 
 For the full detailed changelog, see [CHANGELOG.md](https://github.com/cgnl/plex-postgresql/blob/main/CHANGELOG.md).
 
+## v1.2.0 (2026-03-28)
+
+- **92% unsafe reduction** — raw pointer dereferences 806→59. Internal functions use safe `&mut PgStmt` / `&mut PgConnection` references. Business logic is Rust-safe; unsafe confined to FFI boundary.
+- **PgStmt Vec-based allocation** — inline `[T; 1024]` arrays replaced with `Vec<T>` that grow on-demand. 0-param SELECT uses 540 bytes (was 88KB). Allocated via `Box::new()`, freed via Drop.
+- **Rust Mutex on PgStmt** — `pthread_mutex_t` replaced with `std::sync::Mutex<()>`.
+- **138 functions de-FFI'd** — removed `#[no_mangle] extern "C"` from Rust-only functions.
+- **55 safe orig_sqlite3 accessors** — macro-generated wrappers encapsulate static mut reads.
+- **Memory leak fix (1.8GB→59MB)** — PGresult leak in re-execution path, transaction control routing mismatch (BEGIN/COMMIT sent to PG instead of skipped), cached_result ref_count not released on stmt free.
+- **3 deadlocks eliminated** — connection mutex self-deadlock, ABBA deadlock (stmt→LOGGER), connection mutex convoy.
+- **11 data races fixed** — atomic counters/flags, seqlock on crash buffers, OnceLock for lazy config, eager hook resolution, AtomicPtr for fishhook linked list.
+- **Stack overflow fix** — all large allocations use `vec![].into_boxed_slice()` for Plex's 544K worker threads.
+- **Performance** — browse 500 items 37% faster (PQcancel fast path, conditional type validation, lazy log macros).
+- **Clippy clean** — zero warnings with `-D warnings`.
+
 ## v1.1.0 (2026-03-26)
 
 - **100% Rust shim runtime** — all C interpose/runtime code eliminated. The shim compiles entirely from Rust into a single static library linked into the dylib/so. No C object files remain.

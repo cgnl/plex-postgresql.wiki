@@ -4,12 +4,14 @@ Ejecuta Plex Media Server con PostgreSQL en lugar de SQLite. No necesitas modifi
 
 Para la documentación completa en español, consulta [README.es.md](https://github.com/cgnl/plex-postgresql/blob/main/README.es.md) en el repositorio principal.
 
-## Última versión: v1.1.0
+## Última versión: v1.2.0
 
-- **Shim 100% Rust** — todo el código runtime C ha sido eliminado. El modelo de propiedad de Rust previene fugas de memoria, desbordamientos de buffer y errores use-after-free por diseño.
-- **Arquitectura modular** — archivos monolíticos divididos en submódulos enfocados
-- **Correcciones de deadlock** — mutex recursivo, tiempos de bloqueo reducidos, logging lock-free
-- **713 tests pasando** en suites unitarias, de integración y compatibilidad
+- **92% reducción de unsafe** — punteros crudos 806→59. La lógica de negocio es Rust-safe; unsafe confinado a la frontera FFI.
+- **Corrección de fuga de memoria (1.8GB→59MB)** — fuga de PGresult, enrutamiento de transacciones, limpieza de cached_result.
+- **3 deadlocks eliminados** — mutex recursivo de conexión, prevención ABBA, corrección de convoy.
+- **11 data races corregidas** — contadores atómicos, seqlocks, OnceLock, resolución temprana de hooks.
+- **PgStmt con Vec** — asignación bajo demanda, 540 bytes para consultas sin parámetros (antes 88KB).
+- **Clippy limpio** — cero advertencias con `-D warnings`.
 - CI completo en GitHub Actions (clippy, tests macOS + Linux, builds multi-arch)
 
 ## Plataformas

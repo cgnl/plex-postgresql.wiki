@@ -79,7 +79,7 @@ plex-postgresql/
 
 ## Module Overview
 
-Since v1.1.0, the entire shim runtime is pure Rust. No C object files remain.
+Since v1.1.0, the entire shim runtime is pure Rust. Since v1.2.0, 92% of unsafe raw pointer dereferences are eliminated — internal functions use safe `&mut` references, `PgStmt` uses `Vec<T>` and `std::sync::Mutex`, and 138 Rust-only functions are no longer `extern "C"`.
 
 ### Interception Modules (Rust — `rust/plex-pg-core/src/`)
 
