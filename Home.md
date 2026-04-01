@@ -2,7 +2,7 @@
 
 Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications required.
 
-## Latest release: v1.2.0
+## Latest release: v1.3.0
 
 **Rust-safe shim runtime.** 92% of unsafe raw pointer dereferences eliminated. Business logic is Rust-safe; unsafe confined to FFI boundary.
 
