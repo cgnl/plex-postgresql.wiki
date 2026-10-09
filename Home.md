@@ -2,7 +2,7 @@
 
 Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications required.
 
-## Latest published release: [v1.3.20](https://github.com/cgnl/plex-postgresql/releases/tag/v1.3.20)
+## Latest published release: [v1.3.21](https://github.com/cgnl/plex-postgresql/releases/tag/v1.3.21)
 
 Published on 5 October 2026. The new stability fixes and real-media tests remain
 on `test/stability-native-e2e-20261009`; they are not a new production release.
