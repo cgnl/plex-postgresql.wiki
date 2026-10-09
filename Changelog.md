@@ -1,20 +1,28 @@
 # Changelog
 
+## v1.3.21 (2026-10-09)
+
+Regular release: [complete changelog and downloads](https://github.com/cgnl/plex-postgresql/releases/tag/v1.3.21).
+
+- PostgreSQL transaction/reconnect, migration/export and SQLite ABI fixes.
+- FTS rebuilds preserve source metadata; SQLite backing tables, skipped spellfix
+  statements and temporary tokenizers use the appropriate engine.
+- Native eight-lane acceptance workflow with 100 restart cycles and 5h50 soak.
+- Real Big Buck Bunny and The Beverly Hillbillies S01E01/E02 scan, streaming,
+  byte-range, full audio/video decoding and recovery checks.
+- Linux/macOS release bundles with SHA256 files; README and wiki refreshed.
+
+The complete native matrix/soak is unfinished; fixture downloads on some GitHub
+runners return HTTP 403. Local native full movie/TV playback and recovery passed.
+This regular release does not claim complete native production certification.
+[Stability Testing](Stability-Testing) records the scope and remaining gates.
+
 ## v1.3.20 (2026-10-05)
 
 The latest published release is [v1.3.20](https://github.com/cgnl/plex-postgresql/releases/tag/v1.3.20).
 Consult its release notes for the shipped changes. Native acceptance of the new
 stability candidate is still pending; this page does not certify the existing
 release for the new Plex/PG matrix.
-
-## Unreleased stability candidate (2026-10-09)
-
-[Stability Testing](Stability-Testing) documents the prerelease acceptance work:
-FTS initialization/routing fixes, eight native lanes, 100 restarts, 5h50 soak,
-and real movie/TV playback checks. Full native certification remains pending.
-No new production release has been created.
-
-For the full detailed changelog, see [CHANGELOG.md](https://github.com/cgnl/plex-postgresql/blob/main/CHANGELOG.md).
 
 ## v1.2.0 (2026-03-28)
 

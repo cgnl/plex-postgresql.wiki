@@ -4,20 +4,23 @@ Run Plex Media Server with PostgreSQL instead of SQLite. Zero Plex modifications
 
 ## Latest published release: [v1.3.21](https://github.com/cgnl/plex-postgresql/releases/tag/v1.3.21)
 
-Published on 5 October 2026. The new stability fixes and real-media tests remain
-on `test/stability-native-e2e-20261009`; they are not a new production release.
+Published on 9 October 2026 as a regular release, with the runtime, migration
+and FTS fixes and real movie/TV acceptance tooling. See the
+[release changelog](https://github.com/cgnl/plex-postgresql/releases/tag/v1.3.21).
 
-## Current stability candidate
+## Current validation status
 
-Production promotion is blocked pending the full native LinuxServer/PlexInc,
-amd64/arm64, PostgreSQL 15/18 matrix, 100 restart cycles and 5h50 soak on the same
-candidate digest. Real movie and TV tests use Big Buck Bunny and The Beverly
-Hillbillies S01E01/E02, checking scans, delivery, byte-range seeks and audio/video
-decoding. Browser playback and server-side transcoding remain unverified.
+The complete native LinuxServer/PlexInc, amd64/arm64, PostgreSQL 15/18 matrix,
+100 restart cycles and 5h50 soak are unfinished. v1.3.21 was published at the
+maintainer's explicit request before full native certification. Local
+PlexInc/arm64/PG18 full movie/TV decoding and PostgreSQL recovery passed;
+some GitHub runners could not download test media (HTTP 403).
 
-See [Stability Testing](Stability-Testing) for fixtures, current evidence and
-release gates. Use the [candidate README](https://github.com/cgnl/plex-postgresql/blob/test/stability-native-e2e-20261009/README.md)
-for this branch's setup and limitations.
+Binary publication does not certify the unresolved runtime gates. Docker
+production promotion stays gated. Browser playback and server-side transcoding
+remain unverified. See [Stability Testing](Stability-Testing) and the
+[release README](https://github.com/cgnl/plex-postgresql/blob/v1.3.21/README.md)
+for evidence, fixtures and limitations.
 
 ## Historical runtime notes: v1.3.1
 
