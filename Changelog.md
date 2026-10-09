@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.3.20 (2026-10-05)
+
+The latest published release is [v1.3.20](https://github.com/cgnl/plex-postgresql/releases/tag/v1.3.20).
+Consult its release notes for the shipped changes. Native acceptance of the new
+stability candidate is still pending; this page does not certify the existing
+release for the new Plex/PG matrix.
+
+## Unreleased stability candidate (2026-10-09)
+
+[Stability Testing](Stability-Testing) documents the prerelease acceptance work:
+FTS initialization/routing fixes, eight native lanes, 100 restarts, 5h50 soak,
+and real movie/TV playback checks. Full native certification remains pending.
+No new production release has been created.
+
 For the full detailed changelog, see [CHANGELOG.md](https://github.com/cgnl/plex-postgresql/blob/main/CHANGELOG.md).
 
 ## v1.2.0 (2026-03-28)
